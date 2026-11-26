@@ -1,24 +1,11 @@
-# Getting Started
+# 说明
 
-### Reference Documentation
-For further reference, please consider the following sections:
+本文件原为 Spring Initializr 脚手架自动生成，内容是指向 Spring 官方文档的链接。
+其中 `3.5.16.RELEASE` 这类链接实测已失效（返回 404），且容易误导人把 `.RELEASE`
+写进 Maven 版本号——Spring Boot 3.x 的 Maven 版本**没有** `.RELEASE` 后缀。
 
-* [Official Apache Maven documentation](https://maven.apache.org/guides/index.html)
-* [Spring Boot Maven Plugin Reference Guide](https://docs.spring.io/spring-boot/3.5.16.RELEASE/maven-plugin)
-* [Create an OCI image](https://docs.spring.io/spring-boot/3.5.16.RELEASE/maven-plugin/build-image.html)
-* [Spring Web](https://docs.spring.io/spring-boot/3.5.16.RELEASE/reference/web/servlet.html)
+本项目已改用中文学习文档体系，请从以下入口开始：
 
-### Guides
-The following guides illustrate how to use some features concretely:
-
-* [Building a RESTful Web Service](https://spring.io/guides/gs/rest-service/)
-* [Serving Web Content with Spring MVC](https://spring.io/guides/gs/serving-web-content/)
-* [Building REST services with Spring](https://spring.io/guides/tutorials/rest/)
-
-### Maven Parent overrides
-
-Due to Maven's design, elements are inherited from the parent POM to the project POM.
-While most of the inheritance is fine, it also inherits unwanted elements like `<license>` and `<developers>` from the parent.
-To prevent this, the project POM contains empty overrides for these elements.
-If you manually switch to a different parent and actually want the inheritance, you need to remove those overrides.
-
+- [项目总览与快速开始](../README.md)
+- [docs/00-项目总览与约定.md](../docs/00-项目总览与约定.md)
+- [docs/01-工程地基与基线.md](../docs/01-工程地基与基线.md)

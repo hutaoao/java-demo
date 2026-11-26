@@ -28,3 +28,7 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# Java / Maven（backend 编译产物，类比前端的 dist/，不入库）
+backend/target/
+*.class
