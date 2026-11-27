@@ -25,7 +25,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author hutao
  * @since 0.0.1-SNAPSHOT
  */
-@SpringBootApplication
+@SpringBootApplication  // Spring Boot：组合注解 = @Configuration + @EnableAutoConfiguration + @ComponentScan
 public class BackendApplication {
 
 	public static void main(String[] args) {

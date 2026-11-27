@@ -1,5 +1,6 @@
 package com.hutao.backend.common.controller;
 
+import com.hutao.backend.common.model.Result;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,22 +14,21 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>类比前端：相当于 Express/Koa 里一个最简单的路由，或者前端的 {@code /health} 接口。
  *
- * <p>注意：本步故意只返回纯字符串，不包统一的 {@code Result} 结构；
- * 统一返回会在第 2 步引入，避免一步塞太多概念。
+ * <p>从第 2 步起，它也返回统一响应结构 {@link Result}，data 为 {@code pong}。
  *
  * @author hutao
  * @since 0.0.1-SNAPSHOT
  */
-@RestController  // = @Controller + @ResponseBody：返回值直接作为 HTTP 响应体，不渲染页面
+@RestController  // Spring Web：= @Controller + @ResponseBody，返回值直接作为 HTTP 响应体，不渲染页面
 public class PingController {
 
     /**
      * 响应 GET /api/ping 请求。
      *
-     * @return 固定字符串 {@code pong}，表示服务存活
+     * @return 统一响应体，data 为 {@code pong}
      */
-    @GetMapping("/api/ping")  // 用 GetMapping 对应 HTTP GET 语义；PostMapping 对应 POST
-    public String ping() {
-        return "pong";
+    @GetMapping("/api/ping")  // Spring Web：把 HTTP GET /api/ping 请求映射到这个方法
+    public Result<String> ping() {
+        return Result.ok("pong");
     }
 }

@@ -34,7 +34,7 @@ cd backend
 另开一个终端验证第一个接口：
 
 ```bash
-curl -i http://localhost:8080/api/ping     # 期望：HTTP 200，响应体 pong
+curl -i http://localhost:8080/api/ping     # 期望：HTTP 200，返回 {"code":0,...,"data":"pong",...}
 ```
 
 > `./mvnw` 相当于前端的 `npx`：项目自带构建工具版本，无需系统安装 Maven。
@@ -45,7 +45,7 @@ curl -i http://localhost:8080/api/ping     # 期望：HTTP 200，响应体 pong
 
 - [00 - 项目总览与约定](docs/00-项目总览与约定.md) ← 先读这个
 - [01 - 工程地基与基线](docs/01-工程地基与基线.md)
-- 02 - 统一返回全局异常与参数校验
+- [02 - 统一返回全局异常与参数校验](docs/02-统一返回全局异常与参数校验.md)
 - 03 - 数据库接入与 MyBatis-Plus 基础 CRUD
 - 04 - MyBatis-Plus 进阶
 - 05 - 事务管理
@@ -58,4 +58,4 @@ curl -i http://localhost:8080/api/ping     # 期望：HTTP 200，响应体 pong
 
 ## 推进方式
 
-一次只做一步。每步完成后：跑通验证 → 读对应文档 → 回答"过关自测" → 确认 OK → 再进入下一步。
+一次只做一步。每步完成后：跑通验证 → 读对应文档 → 你说"继续下一步" → 我先自答过关自测并提交本步改动 → 再进入下一步。
