@@ -1,0 +1,35 @@
+package com.hutao.backend.modules.article.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.hutao.backend.common.model.BaseEntity;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * 文章实体，对应表 {@code article}。
+ *
+ * <p>实体只负责"表 → 对象"的映射，不直接作为接口入参/出参；
+ * 入参用 {@code ArticleDTO}，出参用 {@code ArticleVO}。
+ *
+ * @author hutao
+ * @since 0.0.1-SNAPSHOT
+ */
+@Getter  // Lombok：生成 getter
+@Setter  // Lombok：生成 setter
+@TableName("article")  // MyBatis-Plus：声明该实体对应的数据库表名
+public class Article extends BaseEntity {
+
+    @TableId(type = IdType.AUTO)  // MyBatis-Plus：标记主键，AUTO 表示由数据库自增生成
+    private Long id;
+
+    /** 标题 */
+    private String title;
+
+    /** 正文 */
+    private String content;
+
+    /** 状态：0 草稿，1 已发布 */
+    private Integer status;
+}

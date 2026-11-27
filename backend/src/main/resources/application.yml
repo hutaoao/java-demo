@@ -1,0 +1,18 @@
+# ===================================================================
+# 公共配置：所有环境共享；环境差异放到 application-{profile}.yml
+# 语法说明：YAML 用缩进表示层级，冒号后必须有空格，注释用 #
+# ===================================================================
+
+spring:
+  # 应用名称：会出现在日志、监控和注册中心里
+  application:
+    name: backend
+
+  # 激活哪个环境配置；dev 表示同时加载 application-dev.yml
+  # 启动时也可用 --spring.profiles.active=xxx 临时覆盖
+  profiles:
+    active: dev
+
+# 内嵌 Tomcat 的监听端口
+server:
+  port: 8080

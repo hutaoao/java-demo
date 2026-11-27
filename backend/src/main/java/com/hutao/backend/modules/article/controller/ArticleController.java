@@ -1,0 +1,91 @@
+package com.hutao.backend.modules.article.controller;
+
+import com.hutao.backend.common.model.Result;
+import com.hutao.backend.modules.article.dto.ArticleDTO;
+import com.hutao.backend.modules.article.service.ArticleService;
+import com.hutao.backend.modules.article.vo.ArticleVO;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * 文章接口层。
+ *
+ * <p>Controller 只做三件事：接参数、调 Service、包 Result；不写业务逻辑、不碰 SQL。
+ *
+ * @author hutao
+ * @since 0.0.1-SNAPSHOT
+ */
+@RestController  // Spring Web：REST 控制器，返回值直接作为响应体
+@RequestMapping("/api/articles")  // Spring Web：统一路径前缀
+@RequiredArgsConstructor  // Lombok：生成构造器，注入 final 依赖
+public class ArticleController {
+
+    private final ArticleService articleService;
+
+    /**
+     * 新增文章。
+     *
+     * @param dto 文章入参
+     * @return 新文章 id
+     */
+    @PostMapping  // Spring Web：响应 HTTP POST /api/articles
+    public Result<Long> create(@Valid @RequestBody ArticleDTO dto) {  // @Valid：触发校验；@RequestBody：把 JSON 转成 DTO
+        return Result.ok(articleService.create(dto));
+    }
+
+    /**
+     * 修改文章。
+     *
+     * @param id  文章 id
+     * @param dto 文章入参
+     * @return 空响应
+     */
+    @PutMapping("/{id}")  // Spring Web：响应 HTTP PUT /api/articles/{id}
+    public Result<Void> update(@PathVariable Long id, @Valid @RequestBody ArticleDTO dto) {  // @PathVariable：取 URL 路径变量
+        articleService.update(id, dto);
+        return Result.ok();
+    }
+
+    /**
+     * 删除文章。
+     *
+     * @param id 文章 id
+     * @return 空响应
+     */
+    @DeleteMapping("/{id}")  // Spring Web：响应 HTTP DELETE /api/articles/{id}
+    public Result<Void> delete(@PathVariable Long id) {
+        articleService.delete(id);
+        return Result.ok();
+    }
+
+    /**
+     * 按 id 查询。
+     *
+     * @param id 文章 id
+     * @return 文章出参
+     */
+    @GetMapping("/{id}")  // Spring Web：响应 HTTP GET /api/articles/{id}
+    public Result<ArticleVO> get(@PathVariable Long id) {
+        return Result.ok(articleService.getById(id));
+    }
+
+    /**
+     * 查询全部文章。
+     *
+     * @return 文章列表
+     */
+    @GetMapping  // Spring Web：响应 HTTP GET /api/articles
+    public Result<List<ArticleVO>> list() {
+        return Result.ok(articleService.list());
+    }
+}

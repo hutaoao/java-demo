@@ -1,0 +1,41 @@
+# 本地开发依赖：MySQL + Redis
+# 用法（在仓库根目录）：
+#   docker compose -f docker/docker-compose.yml up -d mysql
+#   docker compose -f docker/docker-compose.yml up -d redis
+# 注意：账号密码仅用于本地开发，生产环境请改用环境变量/密钥管理。
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: first-project-mysql
+    ports:
+      # 宿主 3307 → 容器 3306，避免与其它 MySQL 的 3306 冲突
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: first_project
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次启动自动执行建表脚本
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    container_name: first-project-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  mysql-data:
+  redis-data:
