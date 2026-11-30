@@ -11,5 +11,6 @@
 - [docs/01-工程地基与基线.md](../docs/01-工程地基与基线.md)
 - [docs/02-统一返回全局异常与参数校验.md](../docs/02-统一返回全局异常与参数校验.md)
 - [docs/03-数据库接入与MyBatis-Plus基础CRUD.md](../docs/03-数据库接入与MyBatis-Plus基础CRUD.md)
+- [docs/04-MyBatis-Plus进阶.md](../docs/04-MyBatis-Plus进阶.md)
 
 后续每新增一篇文档，这里和 `README.md` 的"学习文档"索引会同步更新。

@@ -51,6 +51,13 @@
             <version>3.5.18</version>
         </dependency>
 
+        <!-- MyBatis-Plus 分页所需的 SQL 解析器（3.5.9+ 从 starter 中拆分出来） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+            <version>3.5.18</version>
+        </dependency>
+
         <!-- MySQL 驱动：连真实 MySQL 时使用，版本由 Spring Boot 统一管理 -->
         <dependency>
             <groupId>com.mysql</groupId>

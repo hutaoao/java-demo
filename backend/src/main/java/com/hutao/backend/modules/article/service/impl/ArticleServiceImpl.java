@@ -1,8 +1,12 @@
 package com.hutao.backend.modules.article.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hutao.backend.common.exception.BusinessException;
 import com.hutao.backend.common.exception.ErrorCode;
+import com.hutao.backend.common.model.PageVO;
 import com.hutao.backend.modules.article.dto.ArticleDTO;
+import com.hutao.backend.modules.article.dto.ArticleQueryDTO;
 import com.hutao.backend.modules.article.entity.Article;
 import com.hutao.backend.modules.article.mapper.ArticleMapper;
 import com.hutao.backend.modules.article.service.ArticleService;
@@ -10,6 +14,7 @@ import com.hutao.backend.modules.article.vo.ArticleVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
@@ -38,9 +43,17 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     public void update(Long id, ArticleDTO dto) {
-        Article article = requireArticle(id);
-        BeanUtils.copyProperties(dto, article);  // Spring：覆盖可修改字段，DTO 没有 id，所以 id 保持原值
-        articleMapper.updateById(article);  // MyBatis-Plus：按主键更新
+        if (dto.getVersion() == null) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR.getCode(), "version 不能为空");
+        }
+        requireArticle(id);  // 先确认存在，才能区分"数据不存在"和"版本冲突"
+        Article article = new Article();
+        BeanUtils.copyProperties(dto, article);  // Spring：把 DTO 字段拷到实体
+        article.setId(id);  // id 从 URL 路径来，不使用 DTO 里的 id
+        int rows = articleMapper.updateById(article);  // 带 version 条件更新，并自动把 version + 1
+        if (rows == 0) {
+            throw new BusinessException(ErrorCode.CONCURRENT_UPDATE);
+        }
     }
 
     @Override
@@ -55,10 +68,18 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public List<ArticleVO> list() {
-        return articleMapper.selectList(null).stream()  // MyBatis-Plus：null 表示不带条件，查全部
+    public PageVO<ArticleVO> page(ArticleQueryDTO query) {
+        LambdaQueryWrapper<Article> wrapper = new LambdaQueryWrapper<>();
+        // 条件构造器：第一个参数为 true 时才拼接该条件，省去手动 if 判空
+        wrapper.like(StringUtils.hasText(query.getTitle()), Article::getTitle, query.getTitle())
+                .eq(query.getStatus() != null, Article::getStatus, query.getStatus())
+                .orderByDesc(Article::getCreateTime);
+        Page<Article> page = new Page<>(query.getPageNum(), query.getPageSize());
+        Page<Article> result = articleMapper.selectPage(page, wrapper);  // 自动拼 LIMIT 并查询总数
+        List<ArticleVO> records = result.getRecords().stream()
                 .map(this::toVO)
                 .toList();
+        return PageVO.of(records, result.getTotal(), result.getCurrent(), result.getSize());
     }
 
     /**

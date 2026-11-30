@@ -34,4 +34,7 @@ public class ArticleDTO {
 
     /** 备注 */
     private String remark;
+
+    /** 版本号：修改时必传（乐观锁），新增时忽略 */
+    private Integer version;
 }

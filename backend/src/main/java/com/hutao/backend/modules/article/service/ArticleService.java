@@ -1,9 +1,9 @@
 package com.hutao.backend.modules.article.service;
 
+import com.hutao.backend.common.model.PageVO;
 import com.hutao.backend.modules.article.dto.ArticleDTO;
+import com.hutao.backend.modules.article.dto.ArticleQueryDTO;
 import com.hutao.backend.modules.article.vo.ArticleVO;
-
-import java.util.List;
 
 /**
  * 文章业务接口。
@@ -47,9 +47,10 @@ public interface ArticleService {
     ArticleVO getById(Long id);
 
     /**
-     * 查询全部文章（分页将在第 4 步加入）。
+     * 分页查询文章。
      *
-     * @return 文章列表
+     * @param query 分页与筛选条件
+     * @return 分页结果
      */
-    List<ArticleVO> list();
+    PageVO<ArticleVO> page(ArticleQueryDTO query);
 }

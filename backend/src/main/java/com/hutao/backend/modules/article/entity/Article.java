@@ -2,7 +2,9 @@ package com.hutao.backend.modules.article.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.Version;
 import com.hutao.backend.common.model.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
@@ -32,4 +34,12 @@ public class Article extends BaseEntity {
 
     /** 状态：0 草稿，1 已发布 */
     private Integer status;
+
+    /** 逻辑删除标记：0 未删除，1 已删除（查询时 MP 自动过滤已删除数据） */
+    @TableLogic  // MyBatis-Plus：逻辑删除，delete 实际执行 UPDATE deleted=1
+    private Integer deleted;
+
+    /** 乐观锁版本号：更新时校验版本并自增，防止并发覆盖 */
+    @Version  // MyBatis-Plus：标记乐观锁字段
+    private Integer version;
 }

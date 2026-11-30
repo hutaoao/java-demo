@@ -1,7 +1,9 @@
 package com.hutao.backend.modules.article.controller;
 
+import com.hutao.backend.common.model.PageVO;
 import com.hutao.backend.common.model.Result;
 import com.hutao.backend.modules.article.dto.ArticleDTO;
+import com.hutao.backend.modules.article.dto.ArticleQueryDTO;
 import com.hutao.backend.modules.article.service.ArticleService;
 import com.hutao.backend.modules.article.vo.ArticleVO;
 import jakarta.validation.Valid;
@@ -14,8 +16,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 文章接口层。
@@ -80,12 +80,13 @@ public class ArticleController {
     }
 
     /**
-     * 查询全部文章。
+     * 分页查询文章。
      *
-     * @return 文章列表
+     * @param query 分页与筛选条件
+     * @return 分页结果
      */
-    @GetMapping  // Spring Web：响应 HTTP GET /api/articles
-    public Result<List<ArticleVO>> list() {
-        return Result.ok(articleService.list());
+    @GetMapping  // Spring Web：响应 HTTP GET /api/articles，并绑定查询参数
+    public Result<PageVO<ArticleVO>> page(@Valid ArticleQueryDTO query) {  // @Valid：触发 PageQuery 的分页参数校验
+        return Result.ok(articleService.page(query));
     }
 }

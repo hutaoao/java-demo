@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS article (
     title       VARCHAR(100) NOT NULL COMMENT '标题',
     content     TEXT                  COMMENT '正文',
     status      TINYINT      NOT NULL DEFAULT 0 COMMENT '状态：0 草稿，1 已发布',
+    deleted     TINYINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除：0 未删除，1 已删除',
+    version     INT          NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     create_by   VARCHAR(50)           COMMENT '创建人',
     create_time DATETIME              COMMENT '创建时间',
     update_by   VARCHAR(50)           COMMENT '更新人',
