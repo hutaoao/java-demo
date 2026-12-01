@@ -37,3 +37,22 @@ CREATE TABLE IF NOT EXISTS operation_log (
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci
   COMMENT = '操作日志表';
+
+CREATE TABLE IF NOT EXISTS sys_user (
+    id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+    username    VARCHAR(32)  NOT NULL COMMENT '用户名',
+    password    VARCHAR(100) NOT NULL COMMENT 'BCrypt 密码哈希',
+    nickname    VARCHAR(32)           COMMENT '昵称',
+    role        VARCHAR(20)  NOT NULL DEFAULT 'EDITOR' COMMENT '角色：ADMIN/EDITOR',
+    status      TINYINT      NOT NULL DEFAULT 1 COMMENT '状态：1 启用，0 禁用',
+    create_by   VARCHAR(50)           COMMENT '创建人',
+    create_time DATETIME              COMMENT '创建时间',
+    update_by   VARCHAR(50)           COMMENT '更新人',
+    update_time DATETIME              COMMENT '更新时间',
+    remark      VARCHAR(255)          COMMENT '备注',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_username (username)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci
+  COMMENT = '用户表';
