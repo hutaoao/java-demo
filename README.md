@@ -55,7 +55,7 @@ curl -i http://localhost:8080/api/ping     # 期望：HTTP 200，返回 {"code":
 - [05 - 事务管理](docs/05-事务管理.md)
 - [06 - AOP 面向切面编程](docs/06-AOP面向切面编程.md)
 - [07 - JWT 认证](docs/07-JWT认证.md)
-- 08 - 授权与账号管理（RBAC 雏形）
+- [08 - 授权与账号管理（RBAC 雏形）](docs/08-授权与账号管理.md)
 - 09 - 策略模式与多实现（内容审核）
 - 10 - Redis 缓存
 - 11 - 接口文档、工程化与部署

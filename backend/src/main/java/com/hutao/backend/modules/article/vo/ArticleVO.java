@@ -33,6 +33,9 @@ public class ArticleVO {
     /** 版本号，修改时需带回，用于乐观锁 */
     private Integer version;
 
+    /** 作者 id */
+    private Long authorId;
+
     /** 创建时间 */
     private LocalDateTime createTime;
 

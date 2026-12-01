@@ -1,7 +1,11 @@
 package com.hutao.backend.modules.user.service;
 
+import com.hutao.backend.common.model.PageVO;
 import com.hutao.backend.modules.user.dto.LoginDTO;
 import com.hutao.backend.modules.user.dto.RegisterDTO;
+import com.hutao.backend.modules.user.dto.UserCreateDTO;
+import com.hutao.backend.modules.user.dto.UserQueryDTO;
+import com.hutao.backend.modules.user.dto.UserUpdateDTO;
 import com.hutao.backend.modules.user.vo.LoginVO;
 import com.hutao.backend.modules.user.vo.UserVO;
 
@@ -35,4 +39,28 @@ public interface UserService {
      * @return 用户信息
      */
     UserVO currentUser();
+
+    /**
+     * 分页查询用户（管理员）。
+     *
+     * @param query 分页与筛选条件
+     * @return 分页结果
+     */
+    PageVO<UserVO> page(UserQueryDTO query);
+
+    /**
+     * 创建账号（管理员）。
+     *
+     * @param dto 创建入参
+     * @return 新用户 id
+     */
+    Long create(UserCreateDTO dto);
+
+    /**
+     * 编辑账号（管理员）：昵称、角色、状态、可选重置密码。
+     *
+     * @param id  用户 id
+     * @param dto 编辑入参
+     */
+    void update(Long id, UserUpdateDTO dto);
 }

@@ -2,6 +2,7 @@ package com.hutao.backend.modules.article.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.hutao.backend.common.context.UserContext;
 import com.hutao.backend.common.exception.BusinessException;
 import com.hutao.backend.common.exception.ErrorCode;
 import com.hutao.backend.common.model.PageVO;
@@ -40,6 +41,7 @@ public class ArticleServiceImpl implements ArticleService {
     public Long create(ArticleDTO dto) {
         Article article = new Article();
         BeanUtils.copyProperties(dto, article);  // Spring：把 DTO 同名属性拷贝到实体（DTO → Entity）
+        article.setAuthorId(UserContext.getUserId());  // 作者 = 当前登录用户
         articleMapper.insert(article);  // MyBatis-Plus：单表插入，insert 后实体 id 会被回填
         return article.getId();
     }
@@ -49,7 +51,8 @@ public class ArticleServiceImpl implements ArticleService {
         if (dto.getVersion() == null) {
             throw new BusinessException(ErrorCode.PARAM_ERROR.getCode(), "version 不能为空");
         }
-        requireArticle(id);  // 先确认存在，才能区分"数据不存在"和"版本冲突"
+        Article existing = requireArticle(id);  // 先确认存在，才能区分"数据不存在"和"版本冲突"
+        checkWritePermission(existing);
         Article article = new Article();
         BeanUtils.copyProperties(dto, article);  // Spring：把 DTO 字段拷到实体
         article.setId(id);  // id 从 URL 路径来，不使用 DTO 里的 id
@@ -63,6 +66,7 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional(rollbackFor = Exception.class)  // Spring：声明式事务，任何异常都回滚
     public void publish(Long id) {
         Article article = requireArticle(id);
+        checkWritePermission(article);
         if (Integer.valueOf(1).equals(article.getStatus())) {
             throw new BusinessException(ErrorCode.BUSINESS_ERROR, "文章已发布");
         }
@@ -80,8 +84,9 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     public void delete(Long id) {
-        requireArticle(id);
-        articleMapper.deleteById(id);  // MyBatis-Plus：按主键删除
+        Article article = requireArticle(id);
+        checkWritePermission(article);
+        articleMapper.deleteById(id);  // MyBatis-Plus：按主键逻辑删除
     }
 
     @Override
@@ -102,6 +107,21 @@ public class ArticleServiceImpl implements ArticleService {
                 .map(this::toVO)
                 .toList();
         return PageVO.of(records, result.getTotal(), result.getCurrent(), result.getSize());
+    }
+
+    /**
+     * 校验当前用户是否有权修改该文章：ADMIN 任意，EDITOR 只能改自己的。
+     *
+     * @param article 文章实体
+     */
+    private void checkWritePermission(Article article) {
+        if ("ADMIN".equals(UserContext.getRole())) {
+            return;
+        }
+        Long userId = UserContext.getUserId();
+        if (userId == null || !userId.equals(article.getAuthorId())) {
+            throw new BusinessException(ErrorCode.FORBIDDEN);
+        }
     }
 
     /**

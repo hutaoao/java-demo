@@ -15,5 +15,6 @@
 - [docs/05-事务管理.md](../docs/05-事务管理.md)
 - [docs/06-AOP面向切面编程.md](../docs/06-AOP面向切面编程.md)
 - [docs/07-JWT认证.md](../docs/07-JWT认证.md)
+- [docs/08-授权与账号管理.md](../docs/08-授权与账号管理.md)
 
 后续每新增一篇文档，这里和 `README.md` 的"学习文档"索引会同步更新。

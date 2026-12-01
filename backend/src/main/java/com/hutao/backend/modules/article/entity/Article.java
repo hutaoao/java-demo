@@ -42,4 +42,7 @@ public class Article extends BaseEntity {
     /** 乐观锁版本号：更新时校验版本并自增，防止并发覆盖 */
     @Version  // MyBatis-Plus：标记乐观锁字段
     private Integer version;
+
+    /** 作者 id，创建时从当前登录用户写入 */
+    private Long authorId;
 }
