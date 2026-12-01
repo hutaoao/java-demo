@@ -25,3 +25,10 @@ app:
     secret: ${JWT_SECRET:first-project-local-dev-secret-key-change-me}
     # token 有效期（分钟）
     expire-minutes: 120
+
+  # 内容审核配置
+  audit:
+    # 审核模式：none=直通（默认）；keyword=关键词审核
+    mode: none
+    # keyword 模式下的敏感词，逗号分隔
+    keywords: 敏感词,违禁词

@@ -29,12 +29,17 @@ services:
       retries: 20
 
   redis:
-    image: redis:7
+    # 7.4-alpine：体积小、稳定，Spring Boot 3.5 默认 Lettuce 客户端兼容
+    image: redis:7.4-alpine
     container_name: first-project-redis
     ports:
-      - "6379:6379"
+      # 只绑定本机，避免公网直接访问 6379
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis-data:/data
+    # 开启 AOF，容器重启后数据不丢
+    command: redis-server --appendonly yes
+    restart: unless-stopped
 
 volumes:
   mysql-data:

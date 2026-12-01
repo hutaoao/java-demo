@@ -55,6 +55,9 @@ public enum ErrorCode {
     /** 注册时用户名已存在 */
     USERNAME_EXISTS(3003, "用户名已存在"),
 
+    /** 内容审核未通过 */
+    AUDIT_REJECTED(3004, "内容审核未通过"),
+
     /** 未预期的系统异常，不向前端暴露细节 */
     SYSTEM_ERROR(5000, "系统繁忙，请稍后再试");
 

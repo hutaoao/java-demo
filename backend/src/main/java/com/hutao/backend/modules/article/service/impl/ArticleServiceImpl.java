@@ -12,6 +12,8 @@ import com.hutao.backend.modules.article.entity.Article;
 import com.hutao.backend.modules.article.mapper.ArticleMapper;
 import com.hutao.backend.modules.article.service.ArticleService;
 import com.hutao.backend.modules.article.vo.ArticleVO;
+import com.hutao.backend.modules.audit.model.AuditResult;
+import com.hutao.backend.modules.audit.service.ArticleAuditService;
 import com.hutao.backend.modules.operationlog.service.OperationLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
@@ -36,9 +38,11 @@ public class ArticleServiceImpl implements ArticleService {
 
     private final ArticleMapper articleMapper;
     private final OperationLogService operationLogService;
+    private final ArticleAuditService articleAuditService;
 
     @Override
     public Long create(ArticleDTO dto) {
+        checkAudit(dto);
         Article article = new Article();
         BeanUtils.copyProperties(dto, article);  // Spring：把 DTO 同名属性拷贝到实体（DTO → Entity）
         article.setAuthorId(UserContext.getUserId());  // 作者 = 当前登录用户
@@ -53,6 +57,7 @@ public class ArticleServiceImpl implements ArticleService {
         }
         Article existing = requireArticle(id);  // 先确认存在，才能区分"数据不存在"和"版本冲突"
         checkWritePermission(existing);
+        checkAudit(dto);
         Article article = new Article();
         BeanUtils.copyProperties(dto, article);  // Spring：把 DTO 字段拷到实体
         article.setId(id);  // id 从 URL 路径来，不使用 DTO 里的 id
@@ -107,6 +112,18 @@ public class ArticleServiceImpl implements ArticleService {
                 .map(this::toVO)
                 .toList();
         return PageVO.of(records, result.getTotal(), result.getCurrent(), result.getSize());
+    }
+
+    /**
+     * 内容审核：不通过时抛 3004。
+     *
+     * @param dto 文章入参
+     */
+    private void checkAudit(ArticleDTO dto) {
+        AuditResult result = articleAuditService.audit(dto);
+        if (!result.passed()) {
+            throw new BusinessException(ErrorCode.AUDIT_REJECTED, result.reason());
+        }
     }
 
     /**
