@@ -1,5 +1,6 @@
 package com.hutao.backend.modules.article.controller;
 
+import com.hutao.backend.common.annotation.OperationLog;
 import com.hutao.backend.common.model.PageVO;
 import com.hutao.backend.common.model.Result;
 import com.hutao.backend.modules.article.dto.ArticleDTO;
@@ -38,6 +39,7 @@ public class ArticleController {
      * @param dto 文章入参
      * @return 新文章 id
      */
+    @OperationLog(module = "article", action = "create")  // 本项目自定义：由 OperationLogAspect 记录审计日志
     @PostMapping  // Spring Web：响应 HTTP POST /api/articles
     public Result<Long> create(@Valid @RequestBody ArticleDTO dto) {  // @Valid：触发校验；@RequestBody：把 JSON 转成 DTO
         return Result.ok(articleService.create(dto));
@@ -50,6 +52,7 @@ public class ArticleController {
      * @param dto 文章入参
      * @return 空响应
      */
+    @OperationLog(module = "article", action = "update")  // 本项目自定义：由 OperationLogAspect 记录审计日志
     @PutMapping("/{id}")  // Spring Web：响应 HTTP PUT /api/articles/{id}
     public Result<Void> update(@PathVariable Long id, @Valid @RequestBody ArticleDTO dto) {  // @PathVariable：取 URL 路径变量
         articleService.update(id, dto);
@@ -58,6 +61,8 @@ public class ArticleController {
 
     /**
      * 发布文章。
+     *
+     * <p>注意：发布日志由 Service 内的事务写入，不走 AOP——它必须和状态更新同事务。
      *
      * @param id 文章 id
      * @return 空响应
@@ -74,6 +79,7 @@ public class ArticleController {
      * @param id 文章 id
      * @return 空响应
      */
+    @OperationLog(module = "article", action = "delete")  // 本项目自定义：由 OperationLogAspect 记录审计日志
     @DeleteMapping("/{id}")  // Spring Web：响应 HTTP DELETE /api/articles/{id}
     public Result<Void> delete(@PathVariable Long id) {
         articleService.delete(id);

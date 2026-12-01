@@ -53,7 +53,7 @@ curl -i http://localhost:8080/api/ping     # 期望：HTTP 200，返回 {"code":
 - [03 - 数据库接入与 MyBatis-Plus 基础 CRUD](docs/03-数据库接入与MyBatis-Plus基础CRUD.md)
 - [04 - MyBatis-Plus 进阶](docs/04-MyBatis-Plus进阶.md)
 - [05 - 事务管理](docs/05-事务管理.md)
-- 06 - AOP 面向切面编程
+- [06 - AOP 面向切面编程](docs/06-AOP面向切面编程.md)
 - 07 - JWT 认证
 - 08 - 授权与账号管理（RBAC 雏形）
 - 09 - 策略模式与多实现（内容审核）

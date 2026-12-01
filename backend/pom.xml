@@ -44,6 +44,12 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
+        <!-- AOP：提供 @Aspect / @Around，用于操作日志切面 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+
         <!-- MyBatis-Plus：单表 CRUD 免写 SQL，提供 Wrapper/分页/逻辑删除等能力 -->
         <dependency>
             <groupId>com.baomidou</groupId>
