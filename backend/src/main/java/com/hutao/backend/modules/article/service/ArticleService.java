@@ -32,6 +32,13 @@ public interface ArticleService {
     void update(Long id, ArticleDTO dto);
 
     /**
+     * 发布文章：更新状态并写操作日志，两个写操作在同一事务中。
+     *
+     * @param id 文章 id
+     */
+    void publish(Long id);
+
+    /**
      * 删除文章。
      *
      * @param id 文章 id

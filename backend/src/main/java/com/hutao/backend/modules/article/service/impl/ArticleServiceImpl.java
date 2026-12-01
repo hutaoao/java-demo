@@ -11,9 +11,11 @@ import com.hutao.backend.modules.article.entity.Article;
 import com.hutao.backend.modules.article.mapper.ArticleMapper;
 import com.hutao.backend.modules.article.service.ArticleService;
 import com.hutao.backend.modules.article.vo.ArticleVO;
+import com.hutao.backend.modules.operationlog.service.OperationLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
@@ -32,6 +34,7 @@ import java.util.List;
 public class ArticleServiceImpl implements ArticleService {
 
     private final ArticleMapper articleMapper;
+    private final OperationLogService operationLogService;
 
     @Override
     public Long create(ArticleDTO dto) {
@@ -54,6 +57,25 @@ public class ArticleServiceImpl implements ArticleService {
         if (rows == 0) {
             throw new BusinessException(ErrorCode.CONCURRENT_UPDATE);
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)  // Spring：声明式事务，任何异常都回滚
+    public void publish(Long id) {
+        Article article = requireArticle(id);
+        if (Integer.valueOf(1).equals(article.getStatus())) {
+            throw new BusinessException(ErrorCode.BUSINESS_ERROR, "文章已发布");
+        }
+        Article update = new Article();
+        update.setId(id);
+        update.setStatus(1);
+        update.setVersion(article.getVersion());  // 带上当前版本，参与乐观锁
+        int rows = articleMapper.updateById(update);
+        if (rows == 0) {
+            throw new BusinessException(ErrorCode.CONCURRENT_UPDATE);
+        }
+        // 与上面的更新处于同一事务：这里失败，上面的状态更新也会回滚
+        operationLogService.record("article", "publish", id, "发布文章：" + article.getTitle());
     }
 
     @Override

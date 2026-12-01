@@ -20,3 +20,20 @@ CREATE TABLE IF NOT EXISTS article (
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci
   COMMENT = '文章表';
+
+CREATE TABLE IF NOT EXISTS operation_log (
+    id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+    module      VARCHAR(50)  NOT NULL COMMENT '模块',
+    action      VARCHAR(50)  NOT NULL COMMENT '动作',
+    target_id   BIGINT                COMMENT '目标 id',
+    content     VARCHAR(500)          COMMENT '描述',
+    create_by   VARCHAR(50)           COMMENT '操作人',
+    create_time DATETIME              COMMENT '操作时间',
+    update_by   VARCHAR(50)           COMMENT '更新人',
+    update_time DATETIME              COMMENT '更新时间',
+    remark      VARCHAR(255)          COMMENT '备注',
+    PRIMARY KEY (id)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci
+  COMMENT = '操作日志表';

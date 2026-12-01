@@ -20,7 +20,8 @@
 | 账号管理 + 角色授权 | ADMIN 管理账号、多账号登录 | 第 8 步 |
 | 策略模式 + 多实现 | 内容审核（直通 / 关键词） | 第 9 步 |
 | Redis + Spring Cache | 缓存 | 第 10 步 |
-| Knife4j + Actuator + 日志 | 工程化 | 第 11 步 |
+| Knife4j + Actuator + 日志 | 接口文档与可观测性 | 第 11 步 |
+| Nginx + MySQL + systemd/Docker | 本地构建上传、反向代理、备份 | 第 11 步 |
 | Vue3 + ElementPlus + Vite | 前端最小联调 | 第 12 步 |
 
 ## 快速开始
@@ -51,13 +52,13 @@ curl -i http://localhost:8080/api/ping     # 期望：HTTP 200，返回 {"code":
 - [02 - 统一返回全局异常与参数校验](docs/02-统一返回全局异常与参数校验.md)
 - [03 - 数据库接入与 MyBatis-Plus 基础 CRUD](docs/03-数据库接入与MyBatis-Plus基础CRUD.md)
 - [04 - MyBatis-Plus 进阶](docs/04-MyBatis-Plus进阶.md)
-- 05 - 事务管理
+- [05 - 事务管理](docs/05-事务管理.md)
 - 06 - AOP 面向切面编程
 - 07 - JWT 认证
 - 08 - 授权与账号管理（RBAC 雏形）
 - 09 - 策略模式与多实现（内容审核）
 - 10 - Redis 缓存
-- 11 - 接口文档与工程化收尾
+- 11 - 接口文档、工程化与部署
 - 12 - 前后端联调
 
 ## 知识库输出

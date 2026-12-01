@@ -5,8 +5,11 @@ import com.hutao.backend.common.exception.ErrorCode;
 import com.hutao.backend.common.model.PageQuery;
 import com.hutao.backend.common.model.Result;
 import com.hutao.backend.modules.demo.dto.ValidationDemoDTO;
+import com.hutao.backend.modules.demo.service.TransactionDemoService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,7 +26,10 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController  // Spring Web：= @Controller + @ResponseBody，返回值直接作为 JSON 响应体
 @RequestMapping("/api/demo")  // Spring Web：给本 Controller 下所有接口加统一路径前缀
+@RequiredArgsConstructor  // Lombok：生成构造器，注入 final 依赖
 public class DemoController {
+
+    private final TransactionDemoService transactionDemoService;
 
     /**
      * 成功响应：返回统一结构，data 为一段文本。
@@ -75,5 +81,29 @@ public class DemoController {
     @GetMapping("/system-error")  // Spring Web：响应 HTTP GET /api/demo/system-error
     public Result<Void> systemError() {
         throw new IllegalStateException("演示系统异常：数据库连接失败");
+    }
+
+    /**
+     * 事务回滚演示：更新文章 + 写日志后抛异常，两步都应回滚。
+     *
+     * @param id 文章 id
+     * @return 不会正常返回
+     */
+    @PostMapping("/tx/rollback/{id}")  // Spring Web：响应 HTTP POST /api/demo/tx/rollback/{id}
+    public Result<Void> txRollback(@PathVariable Long id) {  // @PathVariable：取 URL 路径变量
+        transactionDemoService.publishAndFail(id);
+        return Result.ok();
+    }
+
+    /**
+     * 事务吞异常演示：异常被 catch 掉，事务不会回滚（错误示范）。
+     *
+     * @param id 文章 id
+     * @return 成功响应，但两步写入都会提交
+     */
+    @PostMapping("/tx/swallow/{id}")  // Spring Web：响应 HTTP POST /api/demo/tx/swallow/{id}
+    public Result<Void> txSwallow(@PathVariable Long id) {
+        transactionDemoService.publishAndSwallow(id);
+        return Result.ok();
     }
 }

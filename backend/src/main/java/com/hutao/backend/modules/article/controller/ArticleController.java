@@ -57,6 +57,18 @@ public class ArticleController {
     }
 
     /**
+     * 发布文章。
+     *
+     * @param id 文章 id
+     * @return 空响应
+     */
+    @PostMapping("/{id}/publish")  // Spring Web：响应 HTTP POST /api/articles/{id}/publish
+    public Result<Void> publish(@PathVariable Long id) {
+        articleService.publish(id);
+        return Result.ok();
+    }
+
+    /**
      * 删除文章。
      *
      * @param id 文章 id
