@@ -1,0 +1,13 @@
+import http from './http'
+
+export function getUsers(params) {
+  return http.get('/users', { params })
+}
+
+export function createUser(data) {
+  return http.post('/users', data)
+}
+
+export function updateUser(id, data) {
+  return http.put(`/users/${id}`, data)
+}

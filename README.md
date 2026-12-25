@@ -22,7 +22,7 @@
 | Redis + Spring Cache | 缓存 | 第 10 步 |
 | Knife4j + Actuator + 日志 | 接口文档与可观测性 | 第 11 步 |
 | Nginx + MySQL + systemd/Docker | 本地构建上传、反向代理、备份 | 第 11 步 |
-| Vue3 + ElementPlus + Vite | 前端最小联调 | 第 12 步 |
+| Vue 3.5 + ElementPlus 2.14 + Vite 8 | 前端最小联调 | 第 12 步 |
 
 ## 快速开始
 
@@ -43,6 +43,16 @@ curl -i http://localhost:9091/api/ping     # 期望：HTTP 200，返回 {"code":
 >
 > 默认 `dev` 连接本地 Docker MySQL（`127.0.0.1:3307`），启动前请确保 MySQL 容器已运行。
 
+启动前端（另开一个终端）：
+
+```bash
+cd frontend
+npm install
+npm run dev          # http://localhost:5173，/api 自动代理到 http://localhost:9091
+```
+
+生产构建：`npm run build`，产物在 `frontend/dist/`。
+
 ## 学习文档
 
 所有讲解都在 [`docs/`](docs/) 目录，按顺序阅读：
@@ -59,7 +69,7 @@ curl -i http://localhost:9091/api/ping     # 期望：HTTP 200，返回 {"code":
 - [09 - 策略模式与多实现（内容审核）](docs/09-策略模式与多实现.md)
 - [10 - Redis 缓存](docs/10-Redis缓存.md)
 - [11 - 接口文档、工程化与部署](docs/11-接口文档工程化与部署.md)
-- 12 - 前后端联调
+- [12 - 前端最小联调（Vue3）](docs/12-前端最小联调.md)
 
 ## 知识库输出
 
