@@ -2,6 +2,8 @@ package com.hutao.backend.modules.article.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hutao.backend.common.context.UserContext;
 import com.hutao.backend.common.exception.BusinessException;
 import com.hutao.backend.common.exception.ErrorCode;
@@ -16,11 +18,16 @@ import com.hutao.backend.modules.audit.model.AuditResult;
 import com.hutao.backend.modules.audit.service.ArticleAuditService;
 import com.hutao.backend.modules.operationlog.service.OperationLogService;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
 import java.util.List;
 
 /**
@@ -36,9 +43,22 @@ import java.util.List;
 @RequiredArgsConstructor  // Lombok：为 final 字段生成构造器，Spring 用它完成依赖注入
 public class ArticleServiceImpl implements ArticleService {
 
+    private static final Logger log = LoggerFactory.getLogger(ArticleServiceImpl.class);
+
+    /** 文章详情缓存 key 前缀 */
+    private static final String ARTICLE_KEY_PREFIX = "article:detail:";
+
+    /** 空值标记：缓存不存在的 id，防止缓存穿透 */
+    private static final String NULL_MARKER = "__NULL__";
+
     private final ArticleMapper articleMapper;
     private final OperationLogService operationLogService;
     private final ArticleAuditService articleAuditService;
+    private final StringRedisTemplate stringRedisTemplate;
+    private final ObjectMapper objectMapper;
+
+    @Value("${app.cache.article-ttl-minutes:10}")  // Spring：读取文章缓存 TTL（分钟）
+    private long articleTtlMinutes;
 
     @Override
     public Long create(ArticleDTO dto) {
@@ -65,6 +85,7 @@ public class ArticleServiceImpl implements ArticleService {
         if (rows == 0) {
             throw new BusinessException(ErrorCode.CONCURRENT_UPDATE);
         }
+        evictCache(id);  // 更新后删缓存，下次查询回源拿新数据
     }
 
     @Override
@@ -85,6 +106,7 @@ public class ArticleServiceImpl implements ArticleService {
         }
         // 与上面的更新处于同一事务：这里失败，上面的状态更新也会回滚
         operationLogService.record("article", "publish", id, "发布文章：" + article.getTitle());
+        evictCache(id);  // 发布后清缓存
     }
 
     @Override
@@ -92,11 +114,40 @@ public class ArticleServiceImpl implements ArticleService {
         Article article = requireArticle(id);
         checkWritePermission(article);
         articleMapper.deleteById(id);  // MyBatis-Plus：按主键逻辑删除
+        evictCache(id);  // 删除后清缓存
     }
 
     @Override
     public ArticleVO getById(Long id) {
-        return toVO(requireArticle(id));
+        String key = ARTICLE_KEY_PREFIX + id;
+        String cached = cacheGet(key);
+        if (cached != null) {
+            if (NULL_MARKER.equals(cached)) {
+                throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
+            }
+            try {
+                log.info("文章详情缓存命中 id={}", id);
+                return objectMapper.readValue(cached, ArticleVO.class);
+            } catch (JsonProcessingException e) {
+                log.warn("文章缓存反序列化失败，删除后回源 id={}", id, e);
+                evictCache(id);
+            }
+        }
+
+        Article article = articleMapper.selectById(id);
+        if (article == null) {
+            // 缓存空值：同一个不存在的 id 再来时直接返回，避免反复打数据库（缓存穿透）
+            cacheSet(key, NULL_MARKER, Duration.ofMinutes(1));
+            throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
+        }
+        ArticleVO vo = toVO(article);
+        try {
+            cacheSet(key, objectMapper.writeValueAsString(vo), Duration.ofMinutes(articleTtlMinutes));
+            log.info("文章详情缓存未命中，回源数据库并写入缓存 id={}", id);
+        } catch (JsonProcessingException e) {
+            log.warn("文章缓存序列化失败 id={}", id, e);
+        }
+        return vo;
     }
 
     @Override
@@ -112,6 +163,49 @@ public class ArticleServiceImpl implements ArticleService {
                 .map(this::toVO)
                 .toList();
         return PageVO.of(records, result.getTotal(), result.getCurrent(), result.getSize());
+    }
+
+    /**
+     * 读缓存；Redis 故障时降级为"未命中"，不影响接口。
+     *
+     * @param key 缓存 key
+     * @return 缓存值，未命中或故障时为 null
+     */
+    private String cacheGet(String key) {
+        try {
+            return stringRedisTemplate.opsForValue().get(key);
+        } catch (Exception e) {
+            log.warn("Redis 读取失败，降级查库 key={}", key, e);
+            return null;
+        }
+    }
+
+    /**
+     * 写缓存；Redis 故障时只记日志，不影响业务。
+     *
+     * @param key   缓存 key
+     * @param value 缓存值
+     * @param ttl   过期时间
+     */
+    private void cacheSet(String key, String value, Duration ttl) {
+        try {
+            stringRedisTemplate.opsForValue().set(key, value, ttl);
+        } catch (Exception e) {
+            log.warn("Redis 写入失败，忽略本次缓存 key={}", key, e);
+        }
+    }
+
+    /**
+     * 删除文章缓存。
+     *
+     * @param id 文章 id
+     */
+    private void evictCache(Long id) {
+        try {
+            stringRedisTemplate.delete(ARTICLE_KEY_PREFIX + id);
+        } catch (Exception e) {
+            log.warn("Redis 删除失败 key={}", ARTICLE_KEY_PREFIX + id, e);
+        }
     }
 
     /**

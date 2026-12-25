@@ -13,6 +13,20 @@ spring:
   profiles:
     active: dev
 
+  # Redis 连接配置（Spring Boot 3 使用 spring.data.redis.*）
+  data:
+    redis:
+      # Redis 主机，默认本机；生产用环境变量 REDIS_HOST 覆盖
+      host: ${REDIS_HOST:127.0.0.1}
+      # Redis 端口
+      port: ${REDIS_PORT:6379}
+      # 数据库编号（0-15）
+      database: 0
+      # 密码：本机 Redis 未设置密码，所以不配；有密码时取消注释
+      # password: ${REDIS_PASSWORD:}
+      # 连接超时
+      timeout: 2s
+
 # 内嵌 Tomcat 的监听端口
 server:
   port: 8080
@@ -32,3 +46,8 @@ app:
     mode: none
     # keyword 模式下的敏感词，逗号分隔
     keywords: 敏感词,违禁词
+
+  # 缓存配置
+  cache:
+    # 文章详情缓存有效期（分钟）
+    article-ttl-minutes: 10

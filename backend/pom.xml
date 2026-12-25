@@ -50,6 +50,12 @@
             <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
 
+        <!-- Redis：Spring Data Redis + Lettuce 客户端 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
         <!-- JWT：签发与解析 token（api 编译期，impl/jackson 运行期） -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
