@@ -1,0 +1,48 @@
+# ===================================================================
+# prod 环境：服务器容器内运行
+# 敏感配置全部来自 docker compose 注入的环境变量，不写死在仓库里
+# ===================================================================
+
+spring:
+  # 数据源：连接 compose 里的 mysql 服务（服务名 mysql，端口 3306）
+  datasource:
+    # JDBC 地址：可用环境变量 SPRING_DATASOURCE_URL 覆盖
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://mysql:3306/first_project?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    # 数据库账号：compose 里的 MYSQL_USER
+    username: ${SPRING_DATASOURCE_USERNAME:app}
+    # 数据库密码：由 compose 从 .env 注入
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    # JDBC 驱动类名
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # 生产环境不执行建表脚本，表结构由 MySQL 容器首次启动时的 init 脚本创建
+  sql:
+    init:
+      # never = 启动时不跑 schema.sql / data.sql
+      mode: never
+
+  # Redis：连接 compose 里的 redis 服务
+  data:
+    redis:
+      # Redis 主机：compose 服务名 redis
+      host: ${REDIS_HOST:redis}
+      # Redis 端口
+      port: ${REDIS_PORT:6379}
+      # 数据库编号
+      database: 0
+      # 连接超时
+      timeout: 2s
+
+# MyBatis-Plus：生产关闭控制台 SQL 打印，避免日志刷屏
+mybatis-plus:
+  configuration:
+    # 下划线列名自动映射到驼峰属性
+    map-underscore-to-camel-case: true
+    # 生产不打印 SQL
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+# 日志目录（容器内挂载到宿主机的 /data/logs/java-demo）
+logging:
+  file:
+    # 日志文件目录
+    path: ${LOG_PATH:/app/logs}

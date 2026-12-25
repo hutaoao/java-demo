@@ -30,13 +30,13 @@
 cd backend
 
 ./mvnw -q clean compile          # 编译
-./mvnw spring-boot:run           # 启动（默认 8080 端口）
+./mvnw spring-boot:run           # 启动（默认 9091 端口）
 ```
 
 另开一个终端验证第一个接口：
 
 ```bash
-curl -i http://localhost:8080/api/ping     # 期望：HTTP 200，返回 {"code":0,...,"data":"pong",...}
+curl -i http://localhost:9091/api/ping     # 期望：HTTP 200，返回 {"code":0,...,"data":"pong",...}
 ```
 
 > `./mvnw` 相当于前端的 `npx`：项目自带构建工具版本，无需系统安装 Maven。
@@ -58,7 +58,7 @@ curl -i http://localhost:8080/api/ping     # 期望：HTTP 200，返回 {"code":
 - [08 - 授权与账号管理（RBAC 雏形）](docs/08-授权与账号管理.md)
 - [09 - 策略模式与多实现（内容审核）](docs/09-策略模式与多实现.md)
 - [10 - Redis 缓存](docs/10-Redis缓存.md)
-- 11 - 接口文档、工程化与部署
+- [11 - 接口文档、工程化与部署](docs/11-接口文档工程化与部署.md)
 - 12 - 前后端联调
 
 ## 知识库输出

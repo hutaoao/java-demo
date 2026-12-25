@@ -137,7 +137,7 @@ cd backend
 ```
 
 ```bash
-B=http://localhost:8080
+B=http://localhost:9091
 
 # 注册（第一个是 ADMIN，第二个是 EDITOR）
 curl -s -X POST "$B/api/auth/register" -H 'Content-Type: application/json' \

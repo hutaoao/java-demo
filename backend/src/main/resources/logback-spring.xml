@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logback 日志配置：
+  - CONSOLE：输出到控制台，docker logs 能看到
+  - FILE：按天 + 50MB 滚动，保留 7 天，压缩归档
+  日志目录来自 logging.file.path（prod 为 /app/logs，本地默认 logs）
+-->
+<configuration>
+
+    <!-- 读取 Spring 配置项 logging.file.path，读不到则用 logs -->
+    <springProperty scope="context" name="LOG_PATH" source="logging.file.path" defaultValue="logs"/>
+
+    <!-- 日志格式：时间 级别 [线程] 类名 - 消息 -->
+    <property name="PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"/>
+
+    <!-- 控制台输出 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 文件输出：按天 + 大小滚动 -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/java-demo.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- 归档文件名：java-demo.2026-12-25.0.log.gz -->
+            <fileNamePattern>${LOG_PATH}/java-demo.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <!-- 单个文件最大 50MB -->
+            <maxFileSize>50MB</maxFileSize>
+            <!-- 保留 7 天 -->
+            <maxHistory>7</maxHistory>
+            <!-- 总大小上限 500MB -->
+            <totalSizeCap>500MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 根日志级别 -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+</configuration>

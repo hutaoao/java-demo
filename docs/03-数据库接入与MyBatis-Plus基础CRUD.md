@@ -140,31 +140,31 @@ cd backend
 
 ```bash
 # 新增
-curl -s -X POST http://localhost:8080/api/articles \
+curl -s -X POST http://localhost:9091/api/articles \
   -H 'Content-Type: application/json' \
   -d '{"title":"第一篇文章","content":"hello","status":1}'
 # {"code":0,"message":"success","data":1,...}
 
 # 详情
-curl -s http://localhost:8080/api/articles/1
+curl -s http://localhost:9091/api/articles/1
 # {"code":0,...,"data":{"id":1,"title":"第一篇文章","status":1,...}}
 
 # 列表
-curl -s http://localhost:8080/api/articles
+curl -s http://localhost:9091/api/articles
 # {"code":0,...,"data":[ ... ]}
 
 # 修改
-curl -s -X PUT http://localhost:8080/api/articles/1 \
+curl -s -X PUT http://localhost:9091/api/articles/1 \
   -H 'Content-Type: application/json' \
   -d '{"title":"改过的标题","content":"world","status":0}'
 # {"code":0,"message":"success","data":null,...}
 
 # 删除
-curl -s -X DELETE http://localhost:8080/api/articles/1
+curl -s -X DELETE http://localhost:9091/api/articles/1
 # {"code":0,"message":"success","data":null,...}
 
 # 查不存在的 id
-curl -s http://localhost:8080/api/articles/999
+curl -s http://localhost:9091/api/articles/999
 # {"code":3001,"message":"数据不存在",...}
 ```
 
@@ -187,7 +187,7 @@ curl -s http://localhost:8080/api/articles/999
 | `Invalid bound statement (not found)` | `@MapperScan` 扫得太宽（把 Service 接口也当 Mapper）或没扫到 mapper 包 | 用 `com.hutao.backend.modules.**.mapper` 这种只扫 mapper 子包的写法 |
 | 查出来字段是 null | 列名与属性名没对应上 | 确认 `map-underscore-to-camel-case: true` |
 | 新增后 id 为空 | 主键策略不对 | 实体主键加 `@TableId(type = IdType.AUTO)` |
-| 8080 被占用 | 已有一个实例在跑 | 换端口 `--server.port=8081` 或停掉旧实例 |
+| 9091 被占用 | 已有一个实例在跑 | 换端口 `--server.port=9092` 或停掉旧实例 |
 | 修改时把 id 也改了 | DTO 里带了 id 并被拷贝 | DTO 不放 id，id 从路径参数取 |
 
 ## 6. 本篇讲解要点总结

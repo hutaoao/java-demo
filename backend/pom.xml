@@ -50,6 +50,19 @@
             <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
 
+        <!-- Actuator：健康检查与运行指标 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- Knife4j：基于 OpenAPI 3 的接口文档（Spring Boot 3 用 jakarta 版） -->
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+            <version>5.0.0</version>
+        </dependency>
+
         <!-- Redis：Spring Data Redis + Lettuce 客户端 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

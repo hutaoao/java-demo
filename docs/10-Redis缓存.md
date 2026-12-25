@@ -121,7 +121,7 @@ cd backend
 ```
 
 ```bash
-B=http://localhost:8080
+B=http://localhost:9091
 EDITOR=$(curl -s -X POST "$B/api/auth/login" -H 'Content-Type: application/json' \
   -d '{"username":"editor","password":"editor123"}' | sed -nE 's/.*"token":"([^"]+)".*/\1/p')
 

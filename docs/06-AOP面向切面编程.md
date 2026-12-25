@@ -129,7 +129,7 @@ cd backend
 ```
 
 ```bash
-B=http://localhost:8080
+B=http://localhost:9091
 
 # 新增 → create 日志，target_id = 新 id
 A=$(curl -s -X POST "$B/api/articles" -H 'Content-Type: application/json' \

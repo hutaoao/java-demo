@@ -139,7 +139,7 @@ cd backend
 ```
 
 ```bash
-B=http://localhost:8080
+B=http://localhost:9091
 
 # 新增 3 条
 for i in 1 2 3; do s=$((i % 2)); \

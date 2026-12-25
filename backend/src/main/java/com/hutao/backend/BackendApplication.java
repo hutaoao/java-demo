@@ -19,7 +19,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  *       （@RestController / @Service 等），所以代码都要放在这个包及其子包下。</li>
  * </ol>
  *
- * <p>{@link SpringApplication#run} 负责真正启动内嵌 Web 服务器（默认 Tomcat，8080 端口），
+ * <p>{@link SpringApplication#run} 负责真正启动内嵌 Web 服务器（默认 Tomcat，端口由 server.port 决定，默认 9091），
  * 并把扫描到的 Bean 组装成完整应用。
  *
  * @author hutao

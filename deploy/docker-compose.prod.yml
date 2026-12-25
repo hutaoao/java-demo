@@ -1,0 +1,102 @@
+# 生产 compose：MySQL + Redis + Spring Boot 应用
+# 使用方式：在 /data/backend/java-demo 下执行 docker compose up -d --build
+# 敏感配置来自同目录 .env（不要提交到 git）
+
+services:
+  # MySQL：复用服务器已有的 mysql:8.0 镜像，不对外暴露端口
+  mysql:
+    image: mysql:8.0
+    container_name: java-demo-mysql
+    environment:
+      # root 密码（仅容器内使用）
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      # 首次启动自动创建数据库
+      MYSQL_DATABASE: first_project
+      # 应用专用账号（最小权限）
+      MYSQL_USER: app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      # 时区
+      TZ: Asia/Shanghai
+    command:
+      # 2C2G 调优：buffer pool 128M、关闭 performance_schema、连接数 50
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF
+      - --max-connections=50
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      # 数据持久化到宿主机
+      - /data/mysql-java:/var/lib/mysql
+      # 首次启动执行建表脚本
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - java-demo
+
+  # Redis：只做缓存，内存小
+  redis:
+    image: redis:7.4-alpine
+    container_name: java-demo-redis
+    command: redis-server --appendonly yes --maxmemory 64mb --maxmemory-policy allkeys-lru
+    volumes:
+      - /data/redis:/data
+    mem_limit: 96m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - java-demo
+
+  # Spring Boot 应用：运行时镜像，jar 由本地构建后上传
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: java-demo:latest
+    container_name: java-demo-app
+    environment:
+      # 生产 profile
+      SPRING_PROFILES_ACTIVE: prod
+      # 后端端口统一 90xx
+      SERVER_PORT: 9091
+      # 数据库连接：走 compose 内网的 mysql 服务名
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/first_project?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: app
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      # Redis：走 compose 内网的 redis 服务名
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      # JWT 密钥：来自 .env
+      JWT_SECRET: ${JWT_SECRET}
+      # 日志目录（挂载到宿主机 /data/logs/java-demo）
+      LOG_PATH: /app/logs
+      # 时区
+      TZ: Asia/Shanghai
+    ports:
+      # 后端端口统一 90xx；只绑定本机，供宿主机 Nginx 反向代理，不对外暴露
+      - "127.0.0.1:9091:9091"
+    volumes:
+      - /data/logs/java-demo:/app/logs
+    mem_limit: 700m
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - java-demo
+
+# 自定义网络：容器间用服务名互相访问
+networks:
+  java-demo:
+    driver: bridge
