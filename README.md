@@ -1,6 +1,6 @@
 # first-project — 用实战学 Java 全栈
 
-一个**学习用**的前后端分离项目：极简内容管理后台（登录 + 文章管理 + 操作日志）。
+一个**学习用**的前后端分离项目：极简内容管理后台（登录 + 文章管理 + 账号管理 + 操作日志）。
 
 > 业务刻意保持简单，因为重点不是业务本身，而是借它把 Java 全家桶跑一遍、看懂全套代码逻辑与架构。
 > 代码里写了大量中文注释，文档用前端概念做类比，目标是**任意一个前端开发者都能看懂**。
@@ -19,9 +19,9 @@
 | JWT + 拦截器 + BCrypt | 认证 | 第 7 步 |
 | 账号管理 + 角色授权 | ADMIN 管理账号、多账号登录 | 第 8 步 |
 | 策略模式 + 多实现 | 内容审核（直通 / 关键词） | 第 9 步 |
-| Redis + Spring Cache | 缓存 | 第 10 步 |
+| Redis（StringRedisTemplate + Lettuce） | 缓存 | 第 10 步 |
 | Knife4j + Actuator + 日志 | 接口文档与可观测性 | 第 11 步 |
-| Nginx + MySQL + systemd/Docker | 本地构建上传、反向代理、备份 | 第 11 步 |
+| Docker Compose + Nginx + MySQL/Redis | 本地构建上传、反向代理、备份 | 第 11 步 |
 | Vue 3.5 + ElementPlus 2.14 + Vite 8 | 前端最小联调 | 第 12 步 |
 
 ## 快速开始
@@ -55,30 +55,30 @@ npm run dev          # http://localhost:5173，/api 自动代理到 http://local
 
 ## 学习文档
 
-所有讲解都在 [`docs/`](docs/) 目录，按顺序阅读：
+所有讲解都在 [`backend/docs/`](backend/docs/) 目录，按顺序阅读：
 
-- [00 - 项目总览与约定](docs/00-项目总览与约定.md) ← 先读这个
-- [01 - 工程地基与基线](docs/01-工程地基与基线.md)
-- [02 - 统一返回全局异常与参数校验](docs/02-统一返回全局异常与参数校验.md)
-- [03 - 数据库接入与 MyBatis-Plus 基础 CRUD](docs/03-数据库接入与MyBatis-Plus基础CRUD.md)
-- [04 - MyBatis-Plus 进阶](docs/04-MyBatis-Plus进阶.md)
-- [05 - 事务管理](docs/05-事务管理.md)
-- [06 - AOP 面向切面编程](docs/06-AOP面向切面编程.md)
-- [07 - JWT 认证](docs/07-JWT认证.md)
-- [08 - 授权与账号管理（RBAC 雏形）](docs/08-授权与账号管理.md)
-- [09 - 策略模式与多实现（内容审核）](docs/09-策略模式与多实现.md)
-- [10 - Redis 缓存](docs/10-Redis缓存.md)
-- [11 - 接口文档、工程化与部署](docs/11-接口文档工程化与部署.md)
-- [12 - 前端最小联调（Vue3）](docs/12-前端最小联调.md)
+- [00 - 项目总览与约定](backend/docs/00-项目总览与约定.md) ← 先读这个
+- [01 - 工程地基与基线](backend/docs/01-工程地基与基线.md)
+- [02 - 统一返回全局异常与参数校验](backend/docs/02-统一返回全局异常与参数校验.md)
+- [03 - 数据库接入与 MyBatis-Plus 基础 CRUD](backend/docs/03-数据库接入与MyBatis-Plus基础CRUD.md)
+- [04 - MyBatis-Plus 进阶](backend/docs/04-MyBatis-Plus进阶.md)
+- [05 - 事务管理](backend/docs/05-事务管理.md)
+- [06 - AOP 面向切面编程](backend/docs/06-AOP面向切面编程.md)
+- [07 - JWT 认证](backend/docs/07-JWT认证.md)
+- [08 - 授权与账号管理（RBAC 雏形）](backend/docs/08-授权与账号管理.md)
+- [09 - 策略模式与多实现（内容审核）](backend/docs/09-策略模式与多实现.md)
+- [10 - Redis 缓存](backend/docs/10-Redis缓存.md)
+- [11 - 接口文档、工程化与部署](backend/docs/11-接口文档工程化与部署.md)
+- [12 - 前端最小联调（Vue3）](backend/docs/12-前端最小联调.md)
 
 ## 知识库输出
 
 已完成归档到 `/Volumes/T7/Users/ht/Documents/Nutstore/知识库/Java实践`：
 
-- `00-学习地图.md`：本系列总导航
-- `00-12`：`docs/` 原文同步
+- `00-Java实践.md`：本系列关系图谱 / 总导航
+- `00-12`：`backend/docs/` 原文同步
 - `项目全生命周期.md`：架构、流程、部署、上线检查清单、注意事项与演进方向
-- 已在 `Java速通` / `Java进阶` 的 `00-学习地图.md` 中加入本系列链接
+- 已在 `Java速通` / `Java进阶` 的关系图中加入本系列链接
 
 学习疑问写在对应文档的"常见疑问"小节，不单独建文档。
 

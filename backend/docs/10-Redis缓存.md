@@ -192,7 +192,7 @@ docker exec redis-local redis-cli ttl article:detail:99999   # 60
 ## 8. 下一步预告
 
 下一步：《11 - 接口文档、工程化与部署》。
-将加入 Knife4j、Actuator、Logback，并按"本地构建、上传服务器"的方式部署：后端 jar、前端 dist、Nginx 反代、systemd/Docker、备份与 2C2G 调优。
+加入 Knife4j、Actuator、Logback，并按"本地构建、上传服务器"的方式部署：后端 jar、前端 dist、Nginx 反代、Docker Compose（MySQL/Redis/应用）、备份与 2C2G 调优。
 
 ## 9. 常见疑问
 
