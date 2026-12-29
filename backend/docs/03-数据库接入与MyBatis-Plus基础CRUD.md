@@ -237,3 +237,4 @@ curl -s http://localhost:9091/api/articles/999
 - **本地 MySQL 为什么是 3307、账号为什么不是 root？** Docker 端口映射到 3307；应用用最小权限 `app` 账号，root 只用于建库授权。
 - **`application.yml` 各项是什么意思？** 已逐项注释，见 `application-dev.yml`。
 - **多实现在哪里用？** 第 9 步"内容审核策略"：直通 vs 关键词，按 `app.audit.mode` 切换。
+- **`ArticleServiceImpl` 在哪里被使用？** 没有被直接 `new`；它在 `ArticleController` 里通过接口 `ArticleService` 注入，create/update/publish/delete/getById/page 六个方法调用它；Spring 按接口类型匹配到唯一实现 `ArticleServiceImpl`。
