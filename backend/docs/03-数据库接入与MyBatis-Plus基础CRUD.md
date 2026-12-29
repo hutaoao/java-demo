@@ -238,3 +238,4 @@ curl -s http://localhost:9091/api/articles/999
 - **`application.yml` 各项是什么意思？** 已逐项注释，见 `application-dev.yml`。
 - **多实现在哪里用？** 第 9 步"内容审核策略"：直通 vs 关键词，按 `app.audit.mode` 切换。
 - **`ArticleServiceImpl` 在哪里被使用？** 没有被直接 `new`；它在 `ArticleController` 里通过接口 `ArticleService` 注入，create/update/publish/delete/getById/page 六个方法调用它；Spring 按接口类型匹配到唯一实现 `ArticleServiceImpl`。
+- **`ArticleServiceImpl` 的构造器参数是谁传的？** 没人手写 `new`；Spring 启动时按构造器参数类型从容器里找 Bean（Mapper 代理、`OperationLogServiceImpl`、当前启用的审核实现、`StringRedisTemplate`、`ObjectMapper`）并传入。找不到会报 `NoSuchBeanDefinitionException`，有多个会报 `NoUniqueBeanDefinitionException`。
