@@ -215,6 +215,7 @@ curl -s -X PUT "$B/api/articles/2" -H 'Content-Type: application/json' \
 - **Java 方法调用为什么不用 `await`？** Java 普通方法是同步阻塞执行：调用后执行完才走下一行，抛异常会立即中断后续代码；Tomcat 每个请求一个线程，阻塞的是当前请求线程。异步要用 `CompletableFuture` / `@Async` / WebFlux；本项目是同步模型，所以 `UserContext` 的 ThreadLocal 全程可用。
 - **`eq`、`like` 是 SQL 吗？** 不是，是 MyBatis-Plus `LambdaQueryWrapper` 的方法：`eq(列, 值)` → `列 = ?`；`like(列, 值)` → `列 LIKE '%值%'`；`orderByDesc(列)` → `ORDER BY 列 DESC`；`Page` + 分页插件 → `LIMIT`。最终由 MP 生成 SQL，`?` 是占位符（PreparedStatement，防 SQL 注入）。
 - **逻辑删除实际 SQL 是什么？** `deleteById(id)` → `UPDATE article SET deleted = 1 WHERE id = ? AND deleted = 0`；后续 `selectById` / `selectPage` 自动追加 `deleted = 0`。
+- **`like` / `eq` 的三个参数分别是什么？** 第一个是 Java boolean 开关：true 才拼这段条件；第二个是列（`Article::getTitle` 方法引用，MP 解析成列名）；第三个是值（进入 `?` 占位符，`like` 会自动包 `%值%`）。两参数重载没有开关、永远拼；三参数等价于外面手写 `if`。
 
 ## 10. 注解速查（本篇新增）
 
