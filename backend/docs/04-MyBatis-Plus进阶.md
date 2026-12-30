@@ -212,6 +212,9 @@ curl -s -X PUT "$B/api/articles/2" -H 'Content-Type: application/json' \
 - **逻辑删除和物理删除怎么选？** 业务数据（文章、订单）用逻辑删除便于追溯；日志、临时数据可物理删除。
 - **乐观锁和悲观锁的区别？** 乐观锁假设冲突少，更新时校验版本；悲观锁直接锁行（`SELECT ... FOR UPDATE`），适合冲突多的场景。
 - **`version` 一定要暴露给前端吗？** 要，否则前端拿不到旧版本号，乐观锁无法判断冲突。
+- **Java 方法调用为什么不用 `await`？** Java 普通方法是同步阻塞执行：调用后执行完才走下一行，抛异常会立即中断后续代码；Tomcat 每个请求一个线程，阻塞的是当前请求线程。异步要用 `CompletableFuture` / `@Async` / WebFlux；本项目是同步模型，所以 `UserContext` 的 ThreadLocal 全程可用。
+- **`eq`、`like` 是 SQL 吗？** 不是，是 MyBatis-Plus `LambdaQueryWrapper` 的方法：`eq(列, 值)` → `列 = ?`；`like(列, 值)` → `列 LIKE '%值%'`；`orderByDesc(列)` → `ORDER BY 列 DESC`；`Page` + 分页插件 → `LIMIT`。最终由 MP 生成 SQL，`?` 是占位符（PreparedStatement，防 SQL 注入）。
+- **逻辑删除实际 SQL 是什么？** `deleteById(id)` → `UPDATE article SET deleted = 1 WHERE id = ? AND deleted = 0`；后续 `selectById` / `selectPage` 自动追加 `deleted = 0`。
 
 ## 10. 注解速查（本篇新增）
 
