@@ -240,3 +240,4 @@ curl -s http://localhost:9091/api/articles/999
 - **`ArticleServiceImpl` 在哪里被使用？** 没有被直接 `new`；它在 `ArticleController` 里通过接口 `ArticleService` 注入，create/update/publish/delete/getById/page 六个方法调用它；Spring 按接口类型匹配到唯一实现 `ArticleServiceImpl`。
 - **`ArticleServiceImpl` 的构造器参数是谁传的？** 没人手写 `new`；Spring 启动时按构造器参数类型从容器里找 Bean（Mapper 代理、`OperationLogServiceImpl`、当前启用的审核实现、`StringRedisTemplate`、`ObjectMapper`）并传入。找不到会报 `NoSuchBeanDefinitionException`，有多个会报 `NoUniqueBeanDefinitionException`。
 - **`@Autowired` 是什么？项目里为什么不用？** Spring 的依赖注入注解，可标在字段/构造器/setter 上，按类型从容器里找 Bean 注入。字段注入写起来短，但不能 `final`、依赖隐藏、难单测；项目统一用构造器注入（`@RequiredArgsConstructor`），单构造器时 Spring 会自动使用，连 `@Autowired` 都不用写。多实现时配合 `@Qualifier` / `@Primary` / 条件装配。
+- **`@MapperScan` 里的 `.mapper` 是文件扩展名吗？** 不是，是包名（目录）；`**` 匹配任意层级子包，最终扫描名为 `mapper` 的包里的 Mapper 接口（如 `ArticleMapper.java`）。IDEA 的 Project 视图默认隐藏源目录下 `.java` 扩展名，用类/接口图标区分；可在 Settings → Editor → General → Editor Tabs 勾选 "Show file extensions" 让编辑器标签显示后缀。
