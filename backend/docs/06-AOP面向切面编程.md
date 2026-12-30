@@ -204,6 +204,7 @@ FROM operation_log ORDER BY id DESC LIMIT 5;
 - **AOP 和拦截器有什么区别？** 拦截器（`HandlerInterceptor`）只拦 HTTP 请求，拿不到 Service 方法；AOP 能拦任意 Spring Bean 的方法，粒度更细。
 - **AOP 会影响性能吗？** 有轻微代理开销，日志/权限这种横切逻辑完全值得；不要在切面里做重活。
 - **切面能改返回值吗？** 能，`@Around` 可以返回一个不同的对象；但除非明确需要，不要这么做，容易让调用方困惑。
+- **create 和 publish 都是写操作，为什么日志写法不同？** 两者日志语义不同：`create/update/delete` 的 `@OperationLog` 是审计日志（耗时/参数/结果，在业务事务外，best-effort）；`publish` 的 `operationLogService.record` 是发布业务的一部分，必须和状态更新同事务。`TransactionDemoService` 才是事务回滚/吞异常的模拟演示。
 
 ## 10. 注解速查（本篇新增）
 
