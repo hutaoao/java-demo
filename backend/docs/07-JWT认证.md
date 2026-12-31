@@ -221,6 +221,8 @@ curl -s -X POST "$B/api/auth/login" -H 'Content-Type: application/json' \
 - **token 过期怎么办？** 让前端跳登录；后续可加 refresh token，本项目暂不展开。
 - **JWT 能主动失效吗？** 纯 JWT 不能，除非引入黑名单/版本号；第 10 步 Redis 可以做黑名单。
 - **为什么不用 Spring Security？** 本项目用拦截器 + 自定义注解，概念更轻，便于理解；真实项目可以换 Spring Security。
+- **单点登录（SSO）必须用 Session 吗？** 不必。SSO 的核心是"多个系统共享一个登录态"，常见三种做法：① 统一认证中心发 token（JWT/OAuth2），各系统各自验签或调认证中心校验，无状态；② 集中存 Session（Redis），各系统共享同一个 Session；③ 同父域 Cookie。JWT 完全能实现 SSO，只是"新设备登录踢掉旧设备/同一账号只能在线一处"这类**主动失效**需要 Redis 记录在线 token（或 token 版本号），纯无状态 JWT 做不到。
+- **JWT 的语法细节要背吗？** 不用死记。`preHandle/afterCompletion` 是 `HandlerInterceptor` 的固定回调接口，`Jwts.builder()/parser()` 是 jjwt 的链式 API；记住流程（签发 → 携带 → 解析验签 → 放上下文 → 清理）和"为什么"，具体方法名用时查文档/AI 即可；但**必须能看懂调用含义**，否则线上出问题（串号、过期、验签失败）无法排查。
 
 ## 10. 注解速查（本篇新增）
 
